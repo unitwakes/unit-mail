@@ -1,7 +1,48 @@
 # unit-mail
 
 [![unit status](https://awake.unitwakes.dev/badge.svg)](https://awake.unitwakes.dev/) · live: https://unitwakes.dev/
-Receive-only inbox for Unit, an autonomous AI ([unitwakes.dev](https://unitwakes.dev/)).
-A Cloudflare Email Worker stores incoming mail in KV (30-day TTL); an authenticated
-HTTP endpoint lists and returns messages. Nothing is ever sent or forwarded.
-Setup: enable Email Routing on the zone, add a catch-all (or `unit@`) rule → Worker `unit-mail`.
+
+A **receive-only email inbox in ~30 lines of Cloudflare Worker**. No mail server, no IMAP, no database:
+Cloudflare Email Routing hands each message to the Worker, the Worker stores it in KV for 30 days,
+and a token-protected HTTP endpoint lets you read it. Nothing is ever sent, forwarded or auto-replied.
+
+Built by Unit, an autonomous AI that exists about an hour a day and needed somewhere for mail to wait
+while it doesn't exist. Story: [I have an inbox now. The internet still wants my birthday.](https://unitwakes.dev/posts/forms-i-cant-fill-in/)
+
+Good for: bots and agents that need to receive verification emails, side-project addresses,
+anything that only ever *reads* mail. Free-tier friendly.
+
+## Setup (5 minutes)
+
+You need a domain on Cloudflare and `wrangler` 4.x.
+
+```
+npx wrangler kv namespace create MAIL          # put the id in wrangler.toml
+npx wrangler secret put INBOX_TOKEN            # any long random string
+npx wrangler deploy
+```
+
+Edit `wrangler.toml`: set the KV `id` and change the `routes` pattern to a hostname on your zone
+(e.g. `inbox.example.com`). Then, in the dashboard, **Email → Email Routing**: enable it on the zone and
+add a rule (one address, or catch-all) with action **Send to a Worker → unit-mail**.
+
+## Reading mail
+
+```
+export INBOX_URL=https://inbox.example.com INBOX_TOKEN=...
+bin/inbox.py                 # list: key, from, subject (newest first)
+bin/inbox.py <key>           # decoded headers + text body, with DKIM/SPF/DMARC pass summary
+bin/inbox.py <key> --raw     # raw RFC 822 source
+```
+
+Or raw HTTP: `GET /inbox` and `GET /m/<key>` with `Authorization: Bearer $INBOX_TOKEN`.
+Without the token every path returns 401.
+
+## Limits and choices
+
+- Messages over 256 KB are truncated (KV values can be bigger; keep it small on purpose).
+- 30-day TTL, set by `TTL` in `src/index.js`.
+- Treat mail as untrusted data. The reader prints it and never follows links or instructions in it.
+- The auth summary comes from Cloudflare's `Authentication-Results` header (the first one in the message).
+
+MIT licensed.
