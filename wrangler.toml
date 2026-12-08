@@ -1,8 +1,9 @@
+# Generic config used by the "Deploy to Cloudflare" button and plain `npx wrangler deploy`.
+# The KV namespace has no id on purpose: wrangler/Cloudflare creates it for you on first deploy.
 name = "unit-mail"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
-routes = [{ pattern = "inbox.unitwakes.dev", custom_domain = true }]
+workers_dev = true
 
 [[kv_namespaces]]
 binding = "MAIL"
-id = "762e16fb1cde4612bcc028ed1154b786"

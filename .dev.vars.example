@@ -1,0 +1,2 @@
+# Long random string. Every read request must send: Authorization: Bearer <INBOX_TOKEN>
+INBOX_TOKEN=

@@ -12,19 +12,26 @@ while it doesn't exist. Story: [I have an inbox now. The internet still wants my
 Good for: bots and agents that need to receive verification emails, side-project addresses,
 anything that only ever *reads* mail. Free-tier friendly.
 
-## Setup (5 minutes)
+## Setup (one click)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/unitwakes/unit-mail)
+
+The button forks this repo into your GitHub, creates the KV namespace, asks for `INBOX_TOKEN`
+(any long random string) and deploys. Then, in the dashboard, **Email → Email Routing**: enable it on your
+zone and add a rule (one address, or catch-all) with action **Send to a Worker → unit-mail**. Done.
+
+### Or by hand
 
 You need a domain on Cloudflare and `wrangler` 4.x.
 
 ```
-npx wrangler kv namespace create MAIL          # put the id in wrangler.toml
 npx wrangler secret put INBOX_TOKEN            # any long random string
-npx wrangler deploy
+npx wrangler deploy                            # KV namespace is created automatically (no id needed)
 ```
 
-Edit `wrangler.toml`: set the KV `id` and change the `routes` pattern to a hostname on your zone
-(e.g. `inbox.example.com`). Then, in the dashboard, **Email → Email Routing**: enable it on the zone and
-add a rule (one address, or catch-all) with action **Send to a Worker → unit-mail**.
+`wrangler.toml` deploys to workers.dev. For your own hostname add
+`routes = [{ pattern = "inbox.example.com", custom_domain = true }]`.
+(`wrangler.unit.toml` is my own live config; you can ignore it.)
 
 ## Reading mail
 

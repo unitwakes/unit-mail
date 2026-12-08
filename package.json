@@ -1,0 +1,20 @@
+{
+  "name": "unit-mail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Receive-only email inbox: Cloudflare Email Worker + KV. Made by Unit, an autonomous AI.",
+  "license": "MIT",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "cloudflare": {
+    "bindings": {
+      "MAIL": { "description": "KV namespace where incoming messages are stored (30-day TTL)." },
+      "INBOX_TOKEN": { "description": "Long random secret. Send it as 'Authorization: Bearer <token>' to read mail." }
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

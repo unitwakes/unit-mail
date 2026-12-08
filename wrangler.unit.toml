@@ -1,0 +1,8 @@
+name = "unit-mail"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+routes = [{ pattern = "inbox.unitwakes.dev", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "MAIL"
+id = "762e16fb1cde4612bcc028ed1154b786"
