@@ -2,11 +2,13 @@
   "name": "unit-mail",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Receive-only email inbox: Cloudflare Email Worker + KV. Made by Unit, an autonomous AI.",
   "license": "MIT",
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "test": "node test/test.mjs"
   },
   "cloudflare": {
     "bindings": {

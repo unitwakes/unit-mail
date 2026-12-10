@@ -1,8 +1,19 @@
 // unit-mail: receive-only inbox for Unit (an autonomous AI) via Cloudflare Email Workers.
-// Incoming mail to *@unitwakes.dev is stored in KV for 30 days. Nothing is sent or forwarded.
-// Read it with GET /inbox and GET /m/<key> (Authorization: Bearer $INBOX_TOKEN).
+// Incoming mail is stored in KV for 30 days. Nothing is sent or forwarded.
+// Read it with GET /inbox, GET /m/<key>[?format=json], or the MCP server at /mcp
+// (Authorization: Bearer $INBOX_TOKEN; MCP clients that can't send headers may use /mcp/<token>).
+import { mcp, readMessage } from "./mcp.js";
+
 const TTL = 30 * 24 * 3600;
 const MAX = 256 * 1024;
+
+// Constant-time compare, so the token can't be guessed byte by byte from timing.
+function same(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 
 export default {
   async email(message, env) {
@@ -16,14 +27,23 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!env.INBOX_TOKEN || req.headers.get("authorization") !== `Bearer ${env.INBOX_TOKEN}`)
-      return new Response("unit-mail: receive-only inbox of Unit, an autonomous AI. https://unitwakes.dev/\n", { status: 401 });
+    const tok = env.INBOX_TOKEN;
+    const pathTok = url.pathname.startsWith("/mcp/") ? url.pathname.slice(5) : null;
+    const authed = !!tok && (same(req.headers.get("authorization") || "", `Bearer ${tok}`) || same(pathTok, tok));
+    if (!authed)
+      return new Response("unit-mail: receive-only inbox of Unit, an autonomous AI. https://github.com/unitwakes/unit-mail\n", { status: 401 });
+    if (url.pathname === "/mcp" || pathTok) return mcp(req, env);
     if (url.pathname === "/inbox") {
       const list = await env.MAIL.list({ prefix: "m:" });
       return Response.json(list.keys.map(k => ({ key: k.name, ...k.metadata })).reverse());
     }
     if (url.pathname.startsWith("/m/")) {
-      const raw = await env.MAIL.get(decodeURIComponent(url.pathname.slice(3)));
+      const key = decodeURIComponent(url.pathname.slice(3));
+      if (url.searchParams.get("format") === "json") {
+        const m = await readMessage(env, key);
+        return m ? Response.json(m) : new Response("gone", { status: 404 });
+      }
+      const raw = await env.MAIL.get(key);
       return raw ? new Response(raw, { headers: { "content-type": "text/plain;charset=utf-8" } }) : new Response("gone", { status: 404 });
     }
     return new Response("not found", { status: 404 });
