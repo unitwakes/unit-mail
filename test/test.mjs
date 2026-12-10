@@ -70,6 +70,7 @@ await t("RFC 2047 words, QP body, codes, links, auth", () => {
   assert.equal(m.subject, "Your verification code ✓");
   assert.deepEqual(m.auth, { dkim: true, spf: true, dmarc: true });
   assert.match(m.text, /10 minutes — or click https/);
+  assert.ok(!m.text.includes("\r"), "CRLF normalized");
   assert.equal(m.codes[0], "482913");
   assert.ok(!m.codes.includes("2026"), "years are not codes");
   assert.deepEqual(m.links, ["https://acme.example/verify?t=abc123&u=9"]);

@@ -68,7 +68,7 @@ function decodePart(body, hs) {
   const cte = header(hs, "content-transfer-encoding").toLowerCase();
   const ct = header(hs, "content-type") || "text/plain";
   const bytes = cte === "base64" ? b64bytes(body) : cte === "quoted-printable" ? qpbytes(body) : bytesFromBinaryString(body);
-  return decodeBytes(bytes, param(ct, "charset") || "utf-8");
+  return decodeBytes(bytes, param(ct, "charset") || "utf-8").replace(/\r\n?/g, "\n");
 }
 
 // Walk the MIME tree, collecting the first text/plain and text/html bodies and attachment names.
