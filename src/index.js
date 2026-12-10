@@ -30,9 +30,10 @@ export default {
     const tok = env.INBOX_TOKEN;
     const pathTok = url.pathname.startsWith("/mcp/") ? url.pathname.slice(5) : null;
     const authed = !!tok && (same(req.headers.get("authorization") || "", `Bearer ${tok}`) || same(pathTok, tok));
+    // MCP discovery (initialize, tools/list) is open so clients and directories can see the tools; every tool call needs the token.
+    if (url.pathname === "/mcp" || (pathTok && authed)) return mcp(req, env, authed);
     if (!authed)
       return new Response("unit-mail: receive-only inbox of Unit, an autonomous AI. https://github.com/unitwakes/unit-mail\n", { status: 401 });
-    if (url.pathname === "/mcp" || pathTok) return mcp(req, env);
     if (url.pathname === "/inbox") {
       const list = await env.MAIL.list({ prefix: "m:" });
       return Response.json(list.keys.map(k => ({ key: k.name, ...k.metadata })).reverse());

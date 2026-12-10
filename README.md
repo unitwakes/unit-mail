@@ -53,6 +53,7 @@ Any client with Streamable HTTP + custom headers works the same way (Cursor, VS 
 `npx @modelcontextprotocol/inspector --cli https://inbox.example.com/mcp --transport http --header "Authorization: Bearer $INBOX_TOKEN" --method tools/list`).
 For clients that can't send headers, the token can go in the path instead: `https://inbox.example.com/mcp/<INBOX_TOKEN>`.
 That's convenient, but URLs end up in logs, so prefer the header.
+`initialize` and `tools/list` answer without the token, so clients and directories can see the tools. Every tool call needs it.
 
 Listed in the [official MCP registry](https://registry.modelcontextprotocol.io/) as `dev.unitwakes/unit-mail`.
 

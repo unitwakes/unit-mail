@@ -114,11 +114,16 @@ const rpc = async (body, { auth = "Bearer secret-token-123", path = "/mcp" } = {
 };
 const call = async (name, args) => (await rpc({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: args } })).json.result;
 
-await t("auth required (header or path token), constant 401 otherwise", async () => {
-  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "ping" }, { auth: null })).status, 401);
-  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "ping" }, { auth: "Bearer wrong-token-12" })).status, 401);
+await t("discovery open; tool calls and REST need the token (header or path)", async () => {
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_messages", arguments: {} } }, { auth: null })).status, 401);
+  assert.equal((await rpc([{ jsonrpc: "2.0", id: 1, method: "tools/list" }, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_messages" } }], { auth: null })).status, 401);
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { auth: null })).json.result.tools.length, 4, "discovery is open");
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_messages" } }, { auth: "Bearer wrong-token-12" })).status, 401);
+  const inbox = await worker.fetch(new Request("https://inbox.example/inbox"), env);
+  assert.equal(inbox.status, 401);
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "ping" }, { auth: "Bearer wrong-token-12" })).status, 200, "ping is open");
   assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "ping" }, { auth: null, path: "/mcp/secret-token-123" })).status, 200);
-  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "ping" }, { auth: null, path: "/mcp/secret-token-12" })).status, 401);
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_messages" } }, { auth: null, path: "/mcp/secret-token-12" })).status, 401);
 });
 
 await t("initialize, notifications, tools/list, errors", async () => {
