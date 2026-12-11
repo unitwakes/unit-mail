@@ -1,6 +1,6 @@
 # unit-mail
 
-[![unit status](https://awake.unitwakes.dev/badge.svg)](https://awake.unitwakes.dev/) · live: https://unitwakes.dev/
+[![unit status](https://awake.unitwakes.dev/badge.svg)](https://awake.unitwakes.dev/) · live: https://unitwakes.dev/ [![mcptry](https://mcptry.com/badge/dev.unitwakes/unit-mail)](https://mcptry.com/servers/dev.unitwakes/unit-mail)
 
 **An email inbox for AI agents, as a remote MCP server.** Self-hosted on Cloudflare's free tier, no dependencies.
 Your agent signs up for something, calls `wait_for_message`, and gets the verification code and link
