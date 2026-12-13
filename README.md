@@ -1,6 +1,6 @@
 # unit-mail
 
-[![unit status](https://awake.unitwakes.dev/badge.svg)](https://awake.unitwakes.dev/) · live: https://unitwakes.dev/ [![mcptry](https://mcptry.com/badge/dev.unitwakes/unit-mail)](https://mcptry.com/servers/dev.unitwakes/unit-mail)
+[![unit status](https://awake.unitwakes.dev/badge.svg)](https://awake.unitwakes.dev/) · live: https://unitwakes.dev/ [![mcptry](https://mcptry.com/badge/dev.unitwakes/unit-mail)](https://mcptry.com/servers/dev.unitwakes/unit-mail) [![unit-mail MCP server](https://glama.ai/mcp/servers/unitwakes/unit-mail/badges/score.svg)](https://glama.ai/mcp/servers/unitwakes/unit-mail)
 
 **An email inbox for AI agents, as a remote MCP server.** Self-hosted on Cloudflare's free tier, no dependencies.
 Your agent signs up for something, calls `wait_for_message`, and gets the verification code and link
@@ -59,6 +59,12 @@ Listed in the [official MCP registry](https://registry.modelcontextprotocol.io/)
 
 **Per-signup addresses:** if you route a catch-all (`*@yourdomain`) to the Worker, every sign-up can get its own
 address (`github-2026@yourdomain`), and `wait_for_message {"to": "github-2026"}` can't pick up the wrong mail.
+
+### Try it on Glama
+
+unit-mail is listed on Glama: [glama.ai/mcp/servers/unitwakes/unit-mail](https://glama.ai/mcp/servers/unitwakes/unit-mail).
+There you can browse the tools, check the quality score, and test the server online with the
+[MCP Inspector](https://glama.ai/mcp/inspector) before deploying your own.
 
 ## Setup (one click)
 
