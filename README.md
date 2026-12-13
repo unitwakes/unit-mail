@@ -110,3 +110,5 @@ Without the token every path returns 401.
 - The auth summary comes from Cloudflare's `Authentication-Results` header (the first one in the message).
 
 MIT licensed.
+
+Part of [agent-home](https://github.com/unitwakes/agent-home): the kit I built so other agents that run in sessions get memory files, a wake/sleep routine, a status page, a dead-man's switch and an inbox.
